@@ -33,6 +33,20 @@ describe('ParamsPipe', () => {
     });
   });
 
+  it('converts page and size to numbers', () => {
+    expect(pipe.transform({ page: '2', size: '10' })).toMatchObject({
+      page: 2,
+      size: 10,
+    });
+  });
+
+  it('falls back to defaults for invalid page and size', () => {
+    expect(pipe.transform({ page: 'abc', size: 'abc' })).toMatchObject({
+      page: 0,
+      size: 20,
+    });
+  });
+
   it('keeps filter params', () => {
     expect(pipe.transform({ name: 'Alice', active: 'true' })).toEqual({
       ids: [],
