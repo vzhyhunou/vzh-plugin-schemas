@@ -1,5 +1,4 @@
 import { ConflictException, NotFoundException } from './schemas.exception';
-import SchemasRepository from './schemas.repository';
 import { SchemasService } from './schemas.service';
 
 function createRepository({ items = [] } = {}) {
@@ -40,22 +39,11 @@ describe('SchemasService', () => {
       expect(() => service.getRepository('user')).toThrow(NotFoundException);
     });
 
-    it('extends the schema repository with schema helpers', () => {
-      const repository = createRepository();
-      const { service } = createService({ repositories: { schema: repository } });
-
-      const extended = service.getRepository('schema');
-
-      expect(repository.extend).toHaveBeenCalledWith(SchemasRepository);
-      expect(extended.findField).toBe(SchemasRepository.findField);
-    });
-
-    it('returns the repository unchanged for other resources', () => {
+    it('returns the repository for the resource', () => {
       const repository = createRepository();
       const { service } = createService({ repositories: { user: repository } });
 
       expect(service.getRepository('user')).toBe(repository);
-      expect(repository.extend).not.toHaveBeenCalled();
     });
   });
 
@@ -293,7 +281,7 @@ describe('SchemasService', () => {
   });
 
   describe('findEntities', () => {
-    it('maps schema ids to their entity names', async () => {
+    it('selects only the entities field and maps schema ids to entity names', async () => {
       const repository = createRepository();
       repository.find.mockResolvedValue([
         { id: 'user', entities: ["({ name: 'user', columns: {} })"] },
@@ -306,6 +294,10 @@ describe('SchemasService', () => {
       await expect(service.findEntities()).resolves.toEqual({
         user: ['user'],
         post: ['post'],
+      });
+      expect(repository.find).toHaveBeenCalledWith({
+        loadEagerRelations: false,
+        select: { id: true, entities: true },
       });
     });
   });

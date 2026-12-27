@@ -1,5 +1,4 @@
 import { Dependencies } from '@nestjs/common';
-import SchemasRepository from './schemas.repository';
 import { NotFoundException, ConflictException } from './schemas.exception';
 
 const SCHEMA = 'schema';
@@ -104,7 +103,13 @@ export class SchemasService {
 
   async findEntities() {
     const repository = this.getRepository(SCHEMA);
-    const schemas = await repository.findField('entities');
+    const schemas = await repository.find({
+      loadEagerRelations: false,
+      select: {
+        id: true,
+        entities: true
+      }
+    });
     return Object.fromEntries(
       schemas.map(({ id, ...rest }) => [
         id,
@@ -135,12 +140,9 @@ export class SchemasService {
   }
 
   getRepository(resource) {
-    let repository = this.dataSourceService.getRepository(resource);
+    const repository = this.dataSourceService.getRepository(resource);
     if (!repository) {
       throw new NotFoundException();
-    }
-    if (resource === SCHEMA) {
-      repository = repository.extend(SchemasRepository);
     }
     return repository;
   }
