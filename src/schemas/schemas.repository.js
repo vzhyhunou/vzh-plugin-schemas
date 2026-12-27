@@ -1,5 +1,3 @@
-import './base.repository';
-
 export default {
   findField(...fields) {
     return this.find({

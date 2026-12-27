@@ -3,9 +3,7 @@
   "version": "0.0.1",
   "main": "dist/index.js",
   "dependencies": {
-    "@nestjs/common": "^11.1.6",
-    "@nestjs/config": "^12.1.1",
-    "typeorm": "^0.3.31"
+    "@nestjs/common": "^11.1.6"
   },
   "devDependencies": {
     "@babel/cli": "^7.24.0",
