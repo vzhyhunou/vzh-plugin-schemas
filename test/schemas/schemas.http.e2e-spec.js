@@ -21,6 +21,8 @@ function createSchemasService() {
     findByIdIn: jest.fn(),
     findById: jest.fn(),
     findSchemaEntities: jest.fn().mockResolvedValue([]),
+    findColumns: jest.fn().mockResolvedValue({}),
+    registerEntities: jest.fn(),
     entities: jest.fn(() => []),
     dataSourceService: {
       save: jest.fn(),
@@ -37,7 +39,18 @@ describe('SchemasModule http', () => {
   beforeEach(async () => {
     schemasService = createSchemasService();
     const moduleRef = await Test.createTestingModule({
-      imports: [SchemasModule],
+      imports: [
+        {
+          module: SchemasModule,
+          providers: [
+            {
+              provide: 'IMPORT_SERVICE',
+              useValue: { resources: jest.fn() },
+            },
+          ],
+          exports: ['IMPORT_SERVICE'],
+        },
+      ],
     })
       .overrideProvider(SCHEMAS_SERVICE)
       .useValue(schemasService)

@@ -101,6 +101,23 @@ export class SchemasService {
     };
   }
 
+  async findColumns() {
+    const repository = this.getRepository(SCHEMA);
+    const schemas = await repository.find({
+      loadEagerRelations: false,
+      select: {
+        id: true,
+        entities: true
+      }
+    });
+    return Object.fromEntries(
+      schemas.map(({ id, ...rest }) => [
+        id,
+        Object.keys(this.entities(rest).find(({ name }) => name === id).columns)
+      ])
+    );
+  }
+
   async findEntities() {
     const repository = this.getRepository(SCHEMA);
     const schemas = await repository.find({

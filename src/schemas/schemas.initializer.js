@@ -1,13 +1,19 @@
-import { Dependencies } from '@nestjs/common';
+import { Dependencies, Logger } from '@nestjs/common';
+import { processImport } from '../import/process-import';
 
-@Dependencies('SCHEMAS_SERVICE')
+@Dependencies('IMPORT_SERVICE', 'SCHEMAS_SERVICE')
 export class SchemasInitializer {
-  constructor(schemasService) {
+  constructor(importService, schemasService) {
+    this.importService = importService;
     this.schemasService = schemasService;
   }
 
   async onModuleInit() {
     const rows = await this.findSchemaEntities();
+    if (!rows.length) {
+      await processImport(this.importService, this.schemasService, new Logger(SchemasInitializer.name));
+      return;
+    }
     const items = rows.map(({ entities }) => ({
       entities: new Function(`return ${entities}`)()
     }));
