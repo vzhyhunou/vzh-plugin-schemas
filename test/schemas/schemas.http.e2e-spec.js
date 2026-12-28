@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { SchemasModule } from '../../src/schemas/schemas.module';
+import SchemasModule from '../../src/schemas/schemas.module';
 import {
   ConflictException as ServiceConflictException,
   NotFoundException as ServiceNotFoundException,
@@ -48,7 +48,6 @@ describe('SchemasModule http', () => {
               useValue: { resources: jest.fn() },
             },
           ],
-          exports: ['IMPORT_SERVICE'],
         },
       ],
     })
