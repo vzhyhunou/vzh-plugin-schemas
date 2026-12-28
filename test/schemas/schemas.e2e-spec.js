@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { SchemasModule } from '../../src/schemas/schemas.module';
+import SchemasModule from '../../src/schemas/schemas.module';
 import { SchemasService } from '../../src/schemas/schemas.service';
 
 function createDataSourceService() {
@@ -31,7 +31,6 @@ describe('SchemasModule', () => {
               useValue: createImportService(),
             },
           ],
-          exports: ['DATASOURCE_SERVICE', 'IMPORT_SERVICE'],
         },
       ],
     }).compile();

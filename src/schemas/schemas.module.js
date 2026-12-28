@@ -12,7 +12,6 @@ import { SchemasInitializer } from './schemas.initializer';
       useClass: SchemasService,
     },
     SchemasInitializer
-  ],
-  exports: ['SCHEMAS_SERVICE']
+  ]
 })
-export class SchemasModule {}
+export default class SchemasModule {}
