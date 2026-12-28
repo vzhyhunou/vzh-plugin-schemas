@@ -1,6 +1,3 @@
-import { Injectable } from '@nestjs/common';
-
-@Injectable()
 export class ParamsPipe {
   transform({ ids = [], page, size, sort = [], ...rest }) {
     return {
