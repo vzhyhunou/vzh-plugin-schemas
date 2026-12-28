@@ -6,6 +6,10 @@ function createDataSourceService() {
   return { getRepository: jest.fn(), save: jest.fn(), remove: jest.fn() };
 }
 
+function createImportService() {
+  return { resources: jest.fn() };
+}
+
 describe('SchemasModule', () => {
   let moduleRef;
   let service;
@@ -22,8 +26,12 @@ describe('SchemasModule', () => {
               provide: 'DATASOURCE_SERVICE',
               useValue: dataSourceService,
             },
+            {
+              provide: 'IMPORT_SERVICE',
+              useValue: createImportService(),
+            },
           ],
-          exports: ['DATASOURCE_SERVICE'],
+          exports: ['DATASOURCE_SERVICE', 'IMPORT_SERVICE'],
         },
       ],
     }).compile();

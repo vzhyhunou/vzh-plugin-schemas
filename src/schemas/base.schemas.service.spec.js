@@ -1,6 +1,5 @@
 import { ConflictException, NotFoundException } from './schemas.exception';
-import SchemasRepository from './schemas.repository';
-import { SchemasService } from './schemas.service';
+import { BaseSchemasService } from './base.schemas.service';
 
 function createRepository({ items = [] } = {}) {
   const repository = {
@@ -28,11 +27,11 @@ function createService({ repositories = {} } = {}) {
   };
   return {
     dataSourceService,
-    service: new SchemasService(dataSourceService),
+    service: new BaseSchemasService(dataSourceService),
   };
 }
 
-describe('SchemasService', () => {
+describe('BaseSchemasService', () => {
   describe('getRepository', () => {
     it('throws when the resource repository is missing', () => {
       const { service } = createService();
@@ -40,22 +39,11 @@ describe('SchemasService', () => {
       expect(() => service.getRepository('user')).toThrow(NotFoundException);
     });
 
-    it('extends the schema repository with schema helpers', () => {
-      const repository = createRepository();
-      const { service } = createService({ repositories: { schema: repository } });
-
-      const extended = service.getRepository('schema');
-
-      expect(repository.extend).toHaveBeenCalledWith(SchemasRepository);
-      expect(extended.findField).toBe(SchemasRepository.findField);
-    });
-
-    it('returns the repository unchanged for other resources', () => {
+    it('returns the repository for the resource', () => {
       const repository = createRepository();
       const { service } = createService({ repositories: { user: repository } });
 
       expect(service.getRepository('user')).toBe(repository);
-      expect(repository.extend).not.toHaveBeenCalled();
     });
   });
 
@@ -89,6 +77,76 @@ describe('SchemasService', () => {
         { name: 'user', columns: {} },
       ]);
       expect(repository.save).toHaveBeenCalledWith(item);
+    });
+  });
+
+  describe('verifyEntities', () => {
+    it('selects only the entities field of schema rows', async () => {
+      const repository = createRepository();
+      const { service } = createService({
+        repositories: { schema: repository },
+      });
+
+      await service.verifyEntities({
+        id: 'user',
+        entities: ["({ name: 'user' })"],
+      });
+
+      expect(repository.find).toHaveBeenCalledWith({
+        loadEagerRelations: false,
+        select: { id: true, entities: true },
+      });
+    });
+
+    it('rejects when an entity name is used by another schema', async () => {
+      const repository = createRepository();
+      repository.find.mockResolvedValue([
+        { id: 'user', entities: ["({ name: 'user', columns: {} })"] },
+      ]);
+      const { service } = createService({
+        repositories: { schema: repository },
+      });
+
+      await expect(
+        service.verifyEntities({
+          id: 'user2',
+          entities: ["({ name: 'user' })"],
+        })
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it('ignores the schema being verified', async () => {
+      const repository = createRepository();
+      repository.find.mockResolvedValue([
+        { id: 'user', entities: ["({ name: 'user' })"] },
+      ]);
+      const { service } = createService({
+        repositories: { schema: repository },
+      });
+
+      await expect(
+        service.verifyEntities({
+          id: 'user',
+          entities: ["({ name: 'user' })"],
+        })
+      ).resolves.toBeUndefined();
+    });
+
+    it('passes when entity names are not used by other schemas', async () => {
+      const repository = createRepository();
+      repository.find.mockResolvedValue([
+        { id: 'user', entities: ["({ name: 'user' })"] },
+      ]);
+      const { service } = createService({
+        repositories: { schema: repository },
+      });
+
+      await expect(
+        service.verifyEntities({
+          id: 'post',
+          entities: ["({ name: 'post' })"],
+        })
+      ).resolves.toBeUndefined();
     });
   });
 
@@ -292,8 +350,27 @@ describe('SchemasService', () => {
     });
   });
 
+  describe('findColumns', () => {
+    it('returns column names of the schema entity', async () => {
+      const repository = createRepository();
+      repository.find.mockResolvedValue([
+        {
+          id: 'user',
+          entities: ["({ name: 'user', columns: { id: {}, name: {} } })"],
+        },
+      ]);
+      const { service } = createService({
+        repositories: { schema: repository },
+      });
+
+      await expect(service.findColumns()).resolves.toEqual({
+        user: ['id', 'name'],
+      });
+    });
+  });
+
   describe('findEntities', () => {
-    it('maps schema ids to their entity names', async () => {
+    it('maps schema ids to entity names', async () => {
       const repository = createRepository();
       repository.find.mockResolvedValue([
         { id: 'user', entities: ["({ name: 'user', columns: {} })"] },
