@@ -1,5 +1,5 @@
 import { ConflictException, NotFoundException } from './schemas.exception';
-import { SchemasService } from './schemas.service';
+import { BaseSchemasService } from './base.schemas.service';
 
 function createRepository({ items = [] } = {}) {
   const repository = {
@@ -27,11 +27,11 @@ function createService({ repositories = {} } = {}) {
   };
   return {
     dataSourceService,
-    service: new SchemasService(dataSourceService),
+    service: new BaseSchemasService(dataSourceService),
   };
 }
 
-describe('SchemasService', () => {
+describe('BaseSchemasService', () => {
   describe('getRepository', () => {
     it('throws when the resource repository is missing', () => {
       const { service } = createService();
